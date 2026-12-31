@@ -169,7 +169,10 @@ class NodeJSMetadataHook(MetadataHookInterface):
                 kind = "github"
             return urllib.parse.urljoin(REPOSITORY_TABLE[kind], identifier)
 
-        return repository["url"]
+        url = repository["url"]
+        if url.startswith(("git+https://", "git+http://")):
+            return url.removeprefix("git+").removesuffix(".git")
+        return url
 
     def update(self, metadata: dict[str, Any]):
         package = self.load_package_data()

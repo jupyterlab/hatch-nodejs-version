@@ -184,3 +184,13 @@ class TestMetadata:
         metadata_source = NodeJSMetadataHook(project, config=config)
         metadata_source.update(metadata)
         assert metadata == TRIVIAL_EXPECTED_METADATA
+
+
+def test_git_repository_url(project):
+    package = json.loads(TRIVIAL_PACKAGE_CONTENTS)
+    package["repository"]["url"] = "git+https://gitlab.com/some/code.git"
+    (project / "package.json").write_text(json.dumps(package))
+    metadata = {}
+    NodeJSMetadataHook(project, config={"fields": ["urls"]}).update(metadata)
+
+    assert metadata["urls"]["Repository"] == "https://gitlab.com/some/code"
